@@ -282,6 +282,9 @@ sym('k_edema','Отёки',{hormonal:0.5},{med:'отёки'});
 sym('k_circles','Тёмные круги или мешки под глазами',{sleep:0.5});
 sym('z_brit','Ломкие, слоящиеся ногти',{iron:0.5});
 sym('z_ridge','Рельефные, ребристые ногти',{iron:0.5});
+sym('z_lun','Не видны лунки на ногтях',{iron:1});
+sym('z_white','Белые пятна на ногтях',{iron:0.5});
+sym('z_spoon','Ногти вогнутые, похожи на ложечку',{iron:1});
 sym('m_coat','Налёт на языке',{gut:0.5});
 sym('m_crack','Трещины на языке',{iron:0.5});
 sym('m_angle','Заеды в уголках рта',{iron:0.5});
@@ -389,7 +392,7 @@ const STEPS = [
     { id:'look', type:'multi', q:'Что из этого ты замечаешь?', groups:[
       { title:'Волосы', opts:['h_loss','h_thin','h_dry'] },
       { title:'Кожа', opts:['k_dry','k_flake','k_acne','k_rash','k_pigm','k_kera','k_bruise','k_edema','k_circles'] },
-      { title:'Ногти', opts:['z_brit','z_ridge'] },
+      { title:'Ногти', opts:['z_lun','z_brit','z_ridge','z_white','z_spoon'] },
       { title:'Язык и полость рта', opts:['m_coat','m_crack','m_angle','m_breath','m_gums'] },
     ]},
   ]},
