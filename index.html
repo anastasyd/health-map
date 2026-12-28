@@ -618,23 +618,25 @@ function compute(a){
   if (!R.gut.parts.bowel.length) delete R.gut.parts.bowel;
 
   const prio = new Set((a.top||[]).map(t=>TOP_SEC[t]).filter(Boolean));
-  const impact = a.impact||0;
   const clamp = (x,lo,hi) => Math.max(lo, Math.min(hi, x));
+  // нагрузка сферы 0…1: сумма весов признаков относительно «тяжёлого» уровня для этой сферы
+  const CAP = { stress:5, sleep:6, nutrition:4, eating:5, gut:6, glucose:5, iron:6, hormonal:4 };
   SECTORS.forEach(s => {
-    const r = R[s.id], n = r.n;
+    const r = R[s.id];
     r.prio = prio.has(s.id);
-    let st;
-    if (n<1 && !r.known.length && !(r.prio && n>0)) st = 'green';
-    else {
-      st = (n>=3 && (impact>=6 || r.prio || n>=5)) ? 'red' : 'yellow';
-      if (r.hot) st = 'red';
-      if (s.id==='eating' && r.strong) st = 'red';
-      if (s.id==='iron' && r.strong && n>=3) st = 'red';
-      if (r.known.length && n>=2) st = 'red';
-    }
-    if (s.id==='gut' && urgent.includes('jaundice')) st = 'red';
-    r.status = st;
-    r.fill = st==='green' ? (n===0 ? 1 : 0.88) : st==='yellow' ? clamp(0.72 - 0.05*Math.max(0,n-1), 0.5, 0.72) : clamp(0.4 - 0.03*Math.max(0,n-3), 0.2, 0.4);
+    r.load = clamp(r.n / CAP[s.id] + (r.known.length ? 0.25 : 0), 0, 1);
+    // для выбора приоритетов: то, что беспокоит человека, и известные диагнозы весят больше
+    r.score = r.load + (r.prio && r.n>0 ? 0.2 : 0) + (r.strong ? 0.15 : 0) + (r.hot ? 0.15 : 0);
+  });
+  // красные — 2–3 самые нагруженные сферы (относительно друг друга), но только если там правда есть что-то
+  const ranked = Object.values(R).filter(r => r.load >= 0.25 || r.known.length).sort((x,y)=>y.score-x.score);
+  const red = new Set(ranked.slice(0,3).filter((r,i) => i<2 || r.score >= 0.45).map(r=>r.id));
+  if (R.eating.strong) red.add('eating');
+  if (urgent.includes('jaundice')) red.add('gut');
+  SECTORS.forEach(s => {
+    const r = R[s.id];
+    r.status = red.has(s.id) ? 'red' : r.load >= 0.4 ? 'yellow' : 'green';
+    r.fill = r.status==='green' ? clamp(1 - r.load, 0.82, 1) : r.status==='yellow' ? clamp(1 - r.load, 0.48, 0.7) : clamp(1 - r.load, 0.15, 0.4);
   });
 
   const edSigns = ['e_comp','dx_ed','e_fear','e_cycle','e_thoughts','e_loc'].some(x=>sel.has(x));
@@ -645,8 +647,7 @@ function compute(a){
   }
 
   // приоритетные зоны: статус > выбор человека > количество признаков
-  const score = r => (r.status==='red'?100:50) + (r.prio?40:0) + r.n*3 + r.known.length*4;
-  const zones = Object.values(R).filter(r=>r.status!=='green').sort((x,y)=>score(y)-score(x)).slice(0,3);
+  const zones = Object.values(R).filter(r=>r.status==='red').sort((x,y)=>y.score-x.score).slice(0,3);
   return { R, sel, urgent:[...new Set(urgent)], medical:[...new Set(medical)], bmi, zones, a };
 }
 
@@ -817,7 +818,7 @@ function renderResult(){
   </div>
   <div class="card">
     <h2 class="caps">Твои приоритетные зоны</h2>
-    ${res.zones.length ? `<p class="hint" style="margin-top:0">С ${res.zones.length>1?'этими сферами':'этой сферой'} стоит поработать в первую очередь</p>` : ''}
+    ${res.zones.length ? `<p class="hint" style="margin-top:0">Я выбрала сферы, где ты отметила больше всего признаков, с учётом того, что беспокоит тебя сильнее всего. С ними стоит поработать в первую очередь</p>` : ''}
     ${zones}${med}
   </div>
   ${res.urgent.length ? '' : offerHTML(res)}
@@ -875,6 +876,7 @@ const DEMO = {
   2: { age:28, dx:['none'], labs:'1y', stress:8, activity:6, bedtime:'late', sleepHours:'7', sleepSym:['s_fall'], alc:'week', nic:['hookah'], coffee:'3', energyDr:'some', style:'all', water:'15', meals:'2', nutr:['n_skip','n_gaps','n_irreg'], eat:['e_emo','e_stress','e_loc','e_guilt','e_cycle'], sweets:'many', gl:['gl_crave','gl_after','gl_sleepy','gl_belly'], sugar:'no', family:'yes', gut:['none'], stool:'daily', constip:'no', bristol:'4', look:['k_acne'], energy:['en_irrit','en_anx','en_focus'], impact:7, women:['none'], top:['t_eat','t_stress','t_sugar'] },
   3: { age:41, height:170, weight:66, dx:['none'], labs:'6m', stress:3, activity:7, bedtime:'22', sleepHours:'8', sleepSym:['none'], alc:'rare', nic:['none'], coffee:'1', energyDr:'no', style:'all', water:'15', meals:'3', nutr:['none'], eat:['none'], sweets:'week', gl:['none'], sugar:'no', family:'no', gut:['none'], stool:'daily', constip:'no', bristol:'4', look:['none'], energy:['none'], impact:1, women:['none'], top:['t_look'] },
   4: { age:52, dx:['dx_hypo','dx_liver'], labs:'old', stress:5, activity:3, bedtime:'23', sleepHours:'lt6', sleepSym:['s_wake','s_early'], alc:'no', nic:['none'], coffee:'1', energyDr:'no', style:'all', water:'lt1', meals:'3', nutr:['n_fat'], eat:['none'], sweets:'daily', gl:['gl_thirst','gl_belly'], thirstNow:'no', sugar:'yes', family:'yes', gut:['g_heavy','l_right','l_bitter','l_jaund'], jaundNow:'now', stool:'daily', constip:'no', bristol:'4', look:['k_dry'], energy:['en_tired'], impact:5, women:['w_meno','w_hot','w_dry'], top:['t_gut'] },
+  5: { age:38, height:168, weight:70, dx:['none'], labs:'old', stress:7, activity:3, bedtime:'late', sleepHours:'6', sleepSym:['s_wake','s_unrest','s_hardup','s_dayslp'], alc:'week', nic:['none'], coffee:'3', energyDr:'no', style:'all', water:'lt1', meals:'2', nutr:['n_skip','n_gaps','n_protein'], eat:['e_emo','e_stress','e_guilt'], sweets:'daily', gl:['gl_crave','gl_sleepy'], sugar:'never', family:'no', gut:['b_bloat','g_heavy','b_incomp'], stool:'2d', constip:'some', bristol:'3', look:['h_loss','z_lun','z_brit','k_dry','m_angle'], energy:['en_low','en_tired','en_cold','en_dizzy','en_irrit','en_focus'], impact:6, women:['cy_heavy','cy_pms'], top:['t_sleep','t_look'] },
 };
 const URLP = new URLSearchParams(location.search);
 if (DEMO[URLP.get('demo')]) { S = fresh(); S.answers = JSON.parse(JSON.stringify(DEMO[URLP.get('demo')])); S.stage='result'; S.step=STEPS.length-1; }
