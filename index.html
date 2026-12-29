@@ -100,7 +100,7 @@ h1{font-size:27px;letter-spacing:.02em} h2{font-size:23px}
 .tag{display:inline-flex;align-items:center;gap:6px;font:700 13px Montserrat;padding:4px 10px;border-radius:20px;color:#fff}
 .tag.green{background:#5f8a4b}.tag.yellow{background:#b8891f}.tag.red{background:#c0523f}.tag.gray{background:#9a968d}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
-.chip{font-size:14px;line-height:1.3;padding:6px 11px;border-radius:20px;background:#f6e3da;color:#8c4128}
+.chip{font-size:13px;line-height:1.3;padding:5px 10px;border-radius:20px;background:#f6e3da;color:#8c4128}
 .chip.n{background:#ece7dd;color:var(--muted)}
 .chip.k{background:var(--olive-soft);color:var(--olive-deep);font-weight:600}
 .slist{display:flex;flex-direction:column;border-top:1px solid var(--line)}
@@ -119,6 +119,8 @@ h1{font-size:27px;letter-spacing:.02em} h2{font-size:23px}
 .zone h4{font:700 12px Montserrat;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin:16px 0 6px}
 .zone p,.zone li{font-size:15px;line-height:1.5;color:var(--ink)}
 .zone p{margin:0}
+.zone .chips{margin-top:12px}.zone .part{margin-top:10px}
+.zone .ztext{margin-top:14px;font-size:16px;line-height:1.55}
 .zone ul{margin:0;padding-left:20px}.zone li{margin-bottom:6px}.zone li::marker{color:var(--olive)}
 .part{margin:8px 0 0;font-size:15px;color:var(--ink)}
 .part b{color:var(--olive-deep)}
@@ -137,7 +139,21 @@ h1{font-size:27px;letter-spacing:.02em} h2{font-size:23px}
 .plan{position:relative;border:2px solid var(--line);border-radius:18px;padding:16px;background:#fff}
 .plan.hot{border-color:var(--olive);box-shadow:0 8px 24px rgba(77,90,41,.14);padding-top:24px}
 .badge{position:absolute;top:-12px;left:16px;background:var(--olive);color:#fff;font:700 12px Montserrat;padding:5px 12px;border-radius:20px}
-.plan .dur{font:600 26px/1.1 Lora,Georgia,serif;color:var(--ink);margin:0}
+.plan .pl{margin:8px 0 0;padding-left:20px}.plan .pl li{font-size:15px;line-height:1.45;color:var(--body);margin-bottom:4px}
+.plan .dur{display:block;font:600 26px/1.1 Lora,Georgia,serif;color:var(--ink);margin:0}
+.plan summary{list-style:none;cursor:pointer;display:block}.plan summary::-webkit-details-marker{display:none}
+.plan .pl-lead{display:block;margin-top:6px;font-size:15px;line-height:1.45;color:var(--body)}
+.plan summary .pr{display:block}
+.plan .more{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font:700 13px Montserrat;letter-spacing:.04em;text-transform:uppercase;color:var(--olive)}
+.plan .more::after{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.plan[open] .more::after{transform:rotate(-135deg) translate(-2px,0)}
+.plan[open] .more{font-size:0;gap:0}.plan[open] .more::before{content:'Свернуть';font-size:13px;margin-right:6px}
+.pl-body{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.pl-h{font:700 12px Montserrat!important;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)!important;margin:0!important}
+.pl-price{margin-top:12px!important;font-size:16px!important;color:var(--ink)!important}.pl-price b{font:600 19px Lora,Georgia,serif;color:var(--olive-deep)}
+.plan .btn{display:block;text-align:center}.plan .btn+.btn{margin-top:8px}
+.ask{margin-top:18px;padding:16px;border-radius:16px;background:var(--olive-soft)}
+.ask p{margin:0 0 12px;font-size:16px;line-height:1.45;color:var(--ink)}.ask .btn{display:block;text-align:center}
 .plan p{margin:6px 0 0;font-size:15px;line-height:1.45;color:var(--body)}
 .plan .pr{margin-top:8px;font:600 20px Lora,Georgia,serif;color:var(--olive-deep)}
 .plan .btn{margin-top:12px;padding:14px}
@@ -172,24 +188,28 @@ const CONFIG = {
   storageKey: 'health-map-v2',
   // форматы личной работы: price и url заполнить, когда будут
   tariffs: [
-    { title: '3 недели',  text: 'Разберёмся с главной зоной по твоей карте и запустим первые изменения.', price: '', url: '' },
-    { title: '6 недель',  text: 'Проработаем 2–3 ключевые зоны: анализы, рацион, сон и образ жизни.', price: '', url: '', hot: true },
-    { title: '12 недель', text: 'Глубокая работа по всей карте, включая пищевое поведение, и закрепление результата.', price: '', url: '' },
+    { title: '3 недели', lead: 'Разобраться с главной зоной и запустить первые изменения', price: '', url: '',
+      items: ['3 недели личной работы со мной', 'Полный чекап организма: составлю персональный список анализов и разберу результаты', 'Большая консультация: разбираем твою карту и составляем пошаговый план', 'Созвон каждую неделю', 'Завершающая консультация спустя 3 месяца работы'] },
+    { title: '6 недель', lead: 'Проработать 2–3 приоритетные зоны и увидеть результат по анализам', price: '', url: '', hot: true,
+      items: ['6 недель личной работы со мной', '2 полных чекапа: составлю персональный список анализов и разберу результаты', 'Пошаговый план по твоим приоритетным зонам', '6 личных созвонов — каждую неделю', '6 недель моего ежедневного сопровождения', 'Рацион, образ жизни и пищевое поведение — без жёстких ограничений'] },
+    { title: '12 недель', lead: 'Глубокая работа по всей карте и закрепление результата', price: '', url: '',
+      items: ['12 недель личной работы со мной', '3 полных чекапа: составлю персональный список анализов и разберу результаты', 'Пошаговый план по твоим приоритетным зонам', '12 личных созвонов — каждую неделю', '12 недель моего ежедневного сопровождения', 'Рацион, образ жизни и пищевое поведение — без жёстких ограничений'] },
   ],
 };
 const COLORS = { green:'#7fa66a', yellow:'#e2b85a', red:'#d9705f', empty:'#f4eee3', line:'#e4dccd', ink:'#2c2a24' };
 const STATUS = { red:'Приоритетная зона', yellow:'Стоит уделить внимание', green:'Мало отмеченных поводов' };
 
-/* ================= 8 СФЕР КАРТЫ ================= */
+/* ================= 9 СФЕР КАРТЫ ================= */
 const SECTORS = [
-  { id:'stress',    name:'Стресс и эмоциональное состояние', label:['Стресс,','эмоции'] },
-  { id:'sleep',     name:'Сон, энергия и физическая активность', label:['Сон,','энергия'] },
-  { id:'nutrition', name:'Питание', label:['Питание'] },
-  { id:'eating',    name:'Пищевое поведение', label:['Пищевое','поведение'] },
-  { id:'gut',       name:'ЖКТ и пищеварение', label:['ЖКТ'] },
-  { id:'glucose',   name:'Углеводный обмен', label:['Углеводный','обмен'] },
-  { id:'iron',      name:'Железо и другие нутриенты', label:['Железо,','нутриенты'] },
-  { id:'hormonal',  name:'Гормональное здоровье', label:['Гормоны'] },
+  { id:'stress',    name:'Стресс и эмоциональное состояние', label:['Стресс,','эмоции'], short:'стресс' },
+  { id:'sleep',     name:'Сон и уровень энергии', label:['Сон,','энергия'], short:'сон и энергия' },
+  { id:'nutrition', name:'Питание', label:['Питание'], short:'питание' },
+  { id:'eating',    name:'Пищевое поведение', label:['Пищевое','поведение'], short:'пищевое поведение' },
+  { id:'gut',       name:'ЖКТ и пищеварение', label:['ЖКТ'], short:'ЖКТ' },
+  { id:'glucose',   name:'Углеводный обмен', label:['Углеводный','обмен'], short:'углеводный обмен' },
+  { id:'iron',      name:'Железо и дефициты витаминов, микроэлементов', label:['Железо,','дефициты'], short:'железо и дефициты' },
+  { id:'hormonal',  name:'Гормональное здоровье', label:['Гормоны'], short:'гормоны' },
+  { id:'body',      name:'Вес и физическая форма', label:['Вес,','фигура'], short:'вес и фигура' },
 ];
 const SEC = Object.fromEntries(SECTORS.map(s=>[s.id,s]));
 
@@ -248,7 +268,7 @@ sym('gl_after','Хочется сладкого сразу после еды',{g
 sym('gl_sleepy','После еды клонит в сон, накрывает усталость',{glucose:1});
 sym('gl_hunger','Сильный голод уже через 1–2 часа после еды',{glucose:1});
 sym('gl_shaky','При голоде дрожь, слабость или раздражительность',{glucose:1});
-sym('gl_belly','Вес набирается в области живота',{glucose:1});
+sym('gl_belly','Вес набирается в области живота',{glucose:1, body:0.5});
 sym('gl_skin','Потемнение кожи в подмышках, на шее, локтях',{glucose:1});
 sym('gl_papil','Папилломы на шее или в подмышках',{glucose:0.5});
 sym('gl_thirst','Частая сильная жажда и частое мочеиспускание',{glucose:1.5},{med:'сильная жажда и частое мочеиспускание'});
@@ -309,7 +329,7 @@ sym('en_heart','Учащённое сердцебиение',{iron:1},{med:'уч
 sym('en_pale','Бледность',{iron:1.5},{strong:'iron'});
 sym('en_pica','Хочется есть лёд, мел или другое несъедобное',{iron:1.5},{strong:'iron'});
 sym('en_ill','Часто болею, долго восстанавливаюсь',{iron:0.5});
-sym('en_weight','Необъяснимое изменение веса',{hormonal:0.5},{med:'необъяснимое изменение веса'});
+sym('en_weight','Необъяснимое изменение веса',{hormonal:0.5, body:0.5},{med:'необъяснимое изменение веса'});
 sym('en_faint','Бывают обмороки',{iron:1},{med:'обмороки'});
 // женское здоровье
 sym('cy_heavy','Обильные месячные',{hormonal:1, iron:1.5},{strong:'iron', med:'обильные месячные'});
@@ -323,6 +343,7 @@ sym('w_hot','Приливы, потливость',{hormonal:1});
 sym('w_dry','Сухость интимной зоны',{hormonal:1});
 sym('w_libido','Снижено либидо',{hormonal:1});
 sym('w_meno','Менопауза',{hormonal:0});
+sym('w_cycle','Обычный цикл',{hormonal:0});
 sym('w_preg','Беременность',{hormonal:0});
 sym('w_bf','Грудное вскармливание',{hormonal:0});
 
@@ -342,6 +363,7 @@ const STEPS = [
   { title:'О тебе', fields:[
     { id:'age', type:'num', q:'Сколько тебе лет?', min:20, max:110, ph:'Например, 34' },
     { id:'hw', type:'nums', optional:true, q:'Рост и вес', hint:'Необязательно', items:[{id:'height',label:'Рост, см',min:120,max:230,ph:'165'},{id:'weight',label:'Вес, кг',min:30,max:300,ph:'60'}] },
+    { id:'bodySat', type:'single', q:'Довольна ли ты своим телом — тем, как оно выглядит?', options:[['yes','Да, мне нравится моё тело'],['mostly','В целом да, но кое-что хотелось бы подтянуть'],['rather','Скорее нет, хочу изменить фигуру или вес'],['no','Нет, меня это сильно беспокоит']] },
     { id:'dx', type:'multi', q:'На данный момент есть ли у тебя диагнозы, о которых тебе известно?', hint:'Отметь все, если есть', opts:['dx_anemia','dx_hypo','dx_ait','dx_diab','dx_gi','dx_liver','dx_pcos','dx_myoma','dx_endo','dx_cyst','dx_ed','dx_other'], none:'Нет диагнозов' },
     { id:'labs', type:'single', q:'Когда ты последний раз сдавала анализы крови?', options:[['6m','В последние 6 месяцев'],['1y','6–12 месяцев назад'],['old','Больше года назад'],['never','Не помню или не сдавала']] },
   ]},
@@ -402,14 +424,14 @@ const STEPS = [
   ]},
   { title:'Женское здоровье', fields:[
     { id:'women', type:'multi', q:'Что из этого есть у тебя?', groups:[
-      { title:'Сейчас у меня', opts:['w_preg','w_bf','w_meno'] },
+      { title:'Сейчас у меня', opts:['w_cycle','w_preg','w_bf','w_meno'] },
       { title:'Цикл', opts:['cy_heavy','cy_long','cy_absent','cy_irreg','cy_pain','cy_pms','cy_between'] },
       { title:'Самочувствие', opts:['w_hot','w_dry','w_libido'] },
     ], none:'Ничего из перечисленного' },
-    { id:'top', type:'multi', q:'Что беспокоит тебя больше всего?', hint:'Выбери не больше трёх', max:3, none:false, opts:[['t_stress','Стресс, эмоции'],['t_sleep','Сон, усталость'],['t_nutr','Питание'],['t_eat','Отношения с едой'],['t_sugar','Тяга к сладкому, вес'],['t_gut','Желудок, кишечник'],['t_look','Волосы, кожа, ногти'],['t_women','Цикл, женское здоровье']] },
+    { id:'top', type:'multi', q:'Что беспокоит тебя больше всего?', hint:'Выбери не больше трёх', max:3, none:false, opts:[['t_stress','Стресс, эмоции'],['t_sleep','Сон, усталость'],['t_nutr','Питание'],['t_eat','Отношения с едой'],['t_sugar','Тяга к сладкому'],['t_body','Вес, фигура'],['t_gut','Желудок, кишечник'],['t_look','Волосы, кожа, ногти'],['t_women','Цикл, женское здоровье']] },
   ]},
 ];
-const TOP_SEC = { t_stress:'stress', t_sleep:'sleep', t_nutr:'nutrition', t_eat:'eating', t_sugar:'glucose', t_gut:'gut', t_look:'iron', t_women:'hormonal' };
+const TOP_SEC = { t_stress:'stress', t_sleep:'sleep', t_nutr:'nutrition', t_eat:'eating', t_sugar:'glucose', t_gut:'gut', t_look:'iron', t_women:'hormonal', t_body:'body' };
 
 /* ================= СОСТОЯНИЕ ================= */
 const $app = document.getElementById('app'), $back = document.getElementById('back'), $bar = document.getElementById('bar');
@@ -554,7 +576,7 @@ $back.onclick = () => {
 /* ---------- экран «Составляю карту» ---------- */
 function renderAnalyzing(){
   $back.hidden = true; $bar.style.width = '100%';
-  const steps = ['Собираю ответы по 8 сферам','Смотрю сон, стресс и энергию','Оцениваю питание и углеводный обмен','Отмечаю, что стоит проверить','Строю твою карту здоровья'];
+  const steps = ['Собираю ответы по 9 сферам','Смотрю сон, стресс и энергию','Оцениваю питание и углеводный обмен','Отмечаю, что стоит проверить','Строю твою карту здоровья'];
   $app.innerHTML = `<div class="card analyzing"><h2>Составляю твою карту…</h2>
     <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" class="ring-bg"/><circle cx="60" cy="60" r="52" class="ring-fg" id="ring"/></svg><b id="pct">0%</b></div>
     <ul class="checks">${steps.map((t,i)=>`<li id="st${i}">${t}</li>`).join('')}</ul></div>`;
@@ -610,6 +632,18 @@ function compute(a){
   if (a.sweets==='many') item('glucose','Сладкое несколько раз в день', 1.5); else if (a.sweets==='daily') item('glucose','Сладкое почти каждый день', 1);
   if (a.sugar==='yes') R.glucose.known.push('Был повышенный сахар'); else if (a.sugar==='preg') R.glucose.known.push('Был повышенный сахар во время беременности');
   if (a.family==='yes') item('glucose','Диабет у близких родственников', 0.5);
+  if (a.bodySat==='no') { item('body','Тело сильно беспокоит', 3); R.body.hot = true; }
+  else if (a.bodySat==='rather') item('body','Хочу изменить фигуру или вес', 2.5);
+  else if (a.bodySat==='mostly') item('body','Хотелось бы кое-что подтянуть', 1);
+  if (a.activity && a.activity<=3) item('body', `Активность ${a.activity} из 10`, 0.5);
+  // ИМТ на экран не выводим — только добавляем нагрузку в «Физическую форму» и «Питание»
+  let bmiV = null;
+  if (a.height && a.weight && !sel.has('w_preg') && !sel.has('w_bf')) {
+    bmiV = a.weight / Math.pow(a.height/100, 2);
+    if (bmiV >= 30) { item('body','Вес выше нормы', 2.5); item('nutrition','Вес выше нормы', 1.5); }
+    else if (bmiV >= 25) { item('body','Вес выше нормы', 1.5); item('nutrition','Вес выше нормы', 1); }
+    else if (bmiV < 18.5) { item('body','Вес ниже нормы', 1); item('nutrition','Вес ниже нормы', 1.5); }
+  }
   if (a.stool==='rare') item('gut','Стул пару раз в неделю и реже', 1.5); else if (a.stool==='3d') item('gut','Стул раз в 3 дня', 1); else if (a.stool==='2d') item('gut','Стул раз в 2 дня', 0.5); else if (a.stool==='many') item('gut','Стул несколько раз в день', 0.5);
   if (a.constip==='always') item('gut','Запоры почти постоянно', 1.5); else if (a.constip==='often') item('gut','Запоры регулярно', 1); else if (a.constip==='some') item('gut','Запоры иногда', 0.5);
   if (['1','2','6','7'].includes(a.bristol)) item('gut', `Стул: тип ${a.bristol} по Бристольской шкале`, 1);
@@ -620,7 +654,7 @@ function compute(a){
   const prio = new Set((a.top||[]).map(t=>TOP_SEC[t]).filter(Boolean));
   const clamp = (x,lo,hi) => Math.max(lo, Math.min(hi, x));
   // нагрузка сферы 0…1: сумма весов признаков относительно «тяжёлого» уровня для этой сферы
-  const CAP = { stress:5, sleep:6, nutrition:4, eating:5, gut:6, glucose:5, iron:6, hormonal:4 };
+  const CAP = { stress:5, sleep:6, nutrition:4, eating:5, gut:6, glucose:5, iron:6, hormonal:4, body:4 };
   SECTORS.forEach(s => {
     const r = R[s.id];
     r.prio = prio.has(s.id);
@@ -632,6 +666,8 @@ function compute(a){
   const ranked = Object.values(R).filter(r => r.load >= 0.25 || r.known.length).sort((x,y)=>y.score-x.score);
   const red = new Set(ranked.slice(0,3).filter((r,i) => i<2 || r.score >= 0.45).map(r=>r.id));
   if (R.eating.strong) red.add('eating');
+  // тело сильно беспокоит (или хочет изменить вес и ИМТ выше нормы) — «Вес и фигура» всегда в приоритете
+  if (a.bodySat==='no' || (a.bodySat==='rather' && bmiV>=25)) { red.add('body'); R.body.score += 0.5; }
   if (urgent.includes('jaundice')) red.add('gut');
   SECTORS.forEach(s => {
     const r = R[s.id];
@@ -639,95 +675,101 @@ function compute(a){
     r.fill = r.status==='green' ? clamp(1 - r.load, 0.82, 1) : r.status==='yellow' ? clamp(1 - r.load, 0.48, 0.7) : clamp(1 - r.load, 0.15, 0.4);
   });
 
-  const edSigns = ['e_comp','dx_ed','e_fear','e_cycle','e_thoughts','e_loc'].some(x=>sel.has(x));
-  let bmi = null;
-  if (a.age>=20 && a.height && a.weight && !sel.has('w_preg') && !sel.has('w_bf') && !edSigns) {
-    const v = a.weight / Math.pow(a.height/100, 2);
-    bmi = { v, cat: v<18.5 ? 'ниже 18,5' : v<25 ? '18,5–24,9' : v<30 ? '25–29,9' : '30 и выше' };
-  }
 
   // приоритетные зоны: статус > выбор человека > количество признаков
   const zones = Object.values(R).filter(r=>r.status==='red').sort((x,y)=>y.score-x.score).slice(0,3);
-  return { R, sel, urgent:[...new Set(urgent)], medical:[...new Set(medical)], bmi, zones, a };
+  // красными на колесе остаются только те, что попали в зоны (не больше 3)
+  SECTORS.forEach(s => { const r = R[s.id]; if (r.status==='red' && !zones.includes(r)) { r.status = 'yellow'; r.fill = clamp(1 - r.load, 0.48, 0.7); } });
+  return { R, sel, urgent:[...new Set(urgent)], medical:[...new Set(medical)], bmiV, zones, a };
 }
 
-/* ================= ЧТО ПРОВЕРИТЬ (по сферам) ================= */
+/* ================= ТЕКСТ ПРИОРИТЕТНОЙ ЗОНЫ: что проверить, без руководства к действию ================= */
 const has1 = (res, ids) => ids.some(x=>res.sel.has(x));
-const CHECK = {
-  stress: res => [
-    'Базовые показатели, которые влияют на энергию и настроение: общий анализ крови, ферритин, витамин D, ТТГ.',
-    'Психолог — если напряжение, тревога или апатия держатся дольше 2 недель.',
-  ],
-  sleep: res => [
-    'Частые причины усталости: ферритин, витамин D, витамин B12, ТТГ.',
-    'Терапевт — если сонливость сохраняется даже при достаточном сне.',
-  ],
-  nutrition: res => [
-    'Хватает ли организму питания: общий белок, ферритин, витамин D, витамин B12.',
-  ],
-  eating: res => res.sel.has('e_comp') || res.sel.has('dx_ed')
-    ? ['Специалист по пищевому поведению — как можно раньше.', 'При слабости, обмороках или перебоях в сердце — врач.']
-    : ['Специалист по пищевому поведению — разобрать причины переедания и срывов.'],
-  gut: res => [
-    res.R.gut.parts.stomach ? 'Желудок: гастроэнтеролог; по показаниям — анализ на хеликобактер, ФГДС.' : null,
-    res.R.gut.parts.bowel ? 'Кишечник: копрограмма, кальпротектин кала — по решению врача; гастроэнтеролог.' : null,
-    res.R.gut.parts.liver ? 'Печень и желчный: биохимия крови (АЛТ, АСТ, билирубин, ГГТ), УЗИ брюшной полости.' : null,
-    !res.R.gut.parts.stomach && !res.R.gut.parts.bowel && !res.R.gut.parts.liver ? 'Гастроэнтеролог — обследование подбирается по жалобам.' : null,
-  ],
-  glucose: res => [
-    'Глюкоза натощак, инсулин, индекс HOMA, гликированный гемоглобин (HbA1c).',
-    res.R.glucose.known.length || res.sel.has('gl_thirst') ? 'Эндокринолог — обсудить результаты и контроль сахара.' : null,
-  ],
-  iron: res => [
-    'Общий анализ крови, ферритин, сывороточное железо, трансферрин, С-реактивный белок.',
-    has1(res,['h_loss','m_crack','m_angle','en_cramps','en_tics']) ? 'Витамин B12, фолиевая кислота, витамин D.' : null,
-  ],
-  hormonal: res => [
-    has1(res,['cy_heavy','cy_long','cy_absent','cy_irreg','cy_pain','cy_pms','cy_between','w_hot','w_dry','dx_pcos','dx_myoma','dx_endo','dx_cyst']) ? 'Гинеколог и УЗИ органов малого таза.' : null,
-    'Щитовидная железа: ТТГ, свободный Т4, антитела к ТПО; УЗИ щитовидной железы — по решению врача.',
-    has1(res,['cy_heavy','cy_long']) ? 'При обильных месячных — общий анализ крови и ферритин.' : null,
-  ],
+const labsOld = res => res.a.labs!=='6m';
+const ZONE_TEXT = {
+  stress: res => `Стресс влияет на сон, питание, гормоны и тягу к еде. Стоит проверить показатели, от которых зависят энергия и настроение: ферритин, витамин D, щитовидную железу. Также обязательно нужно поработать с режимом и восстановлением.`,
+  sleep: res => `Усталость и плохой сон очень часто связаны с дефицитами. Нужно проверить ферритин, витамин D, витамин B12 и щитовидную железу. Также важно поработать с режимом сна и активностью.`,
+  nutrition: res => `Нужно проверить, хватает ли организму питания: белок, ферритин, витамин D, витамин B12. Также обязательно нужно поработать с рационом — от него зависят энергия, вес и тяга к сладкому.`,
+  eating: res => (res.sel.has('e_comp') || res.sel.has('dx_ed'))
+    ? `С пищевым поведением важно поработать как можно раньше. Если есть сильная слабость, обмороки или перебои в сердце — обратись к врачу.`
+    : `Срывы, переедание и чувство вины — это не про силу воли. С пищевым поведением нужно поработать, иначе любые изменения в питании будут срываться.`,
+  gut: res => {
+    const P = res.R.gut.parts, c = [];
+    if (P.stomach) c.push('желудок (анализ на хеликобактер, по показаниям — ФГДС)');
+    if (P.bowel) c.push('кишечник (копрограмма, кальпротектин кала)');
+    if (P.liver) c.push('печень и желчный пузырь (биохимия крови, УЗИ брюшной полости)');
+    return `Нужно разобраться, что происходит с пищеварением${c.length ? ': проверить ' + c.join(', ') : ''}, и показать результаты гастроэнтерологу. Также важно поработать с питанием — от него напрямую зависит работа ЖКТ.`;
+  },
+  glucose: res => `Тебе нужно проверить показатели углеводного обмена: сахар в крови, инсулин и другие показатели — сопоставить их и посмотреть, что у тебя происходит.${res.R.glucose.known.length || res.sel.has('gl_thirst') ? ' Результаты стоит показать эндокринологу.' : ''} Также обязательно нужно поработать с питанием: очень часто тяга к сладкому — это следствие неграмотно выстроенного рациона.`,
+  iron: res => `Судя по твоим симптомам, есть вероятность дефицита железа. Нужно проверить показатели железа, а также маркеры воспаления, витамин B12 и витамин D. Я бы посмотрела полный чекап${labsOld(res) ? ' — если ты давно его не сдавала, хорошо бы его сдать' : ''}.`,
+  hormonal: res => `Стоит проверить щитовидную железу (ТТГ, свободный Т4, антитела к ТПО)${has1(res,['cy_heavy','cy_long','cy_absent','cy_irreg','cy_pain','cy_pms','cy_between','w_hot','w_dry','dx_pcos','dx_myoma','dx_endo','dx_cyst']) ? ', сходить к гинекологу и сделать УЗИ органов малого таза' : ''}. Гормоны тесно связаны со стрессом, сном и питанием, поэтому работать с ними нужно вместе.`,
+  body: res => {
+    const over = res.bmiV && res.bmiV >= 25;
+    return `Тело сейчас не такое, каким ты хочешь его видеть, и с этим можно работать. Стоит проверить показатели углеводного обмена и щитовидную железу — они влияют на вес и фигуру. Также нужно поработать с питанием и активностью${over ? '' : ', а ещё — с отношением к своему телу'}.`;
+  },
 };
 const clean = arr => arr.filter(Boolean);
 
 /* ================= КОЛЕСО (SVG, только атрибуты — подходит и для картинки) ================= */
-const CX = 230, CY = 207, R0 = 34, RR = 145;
+const CX = 250, CY = 222, R0 = 36, RR = 160, VW = 500, VH = 446;
 // порядок на колесе: короткие подписи по бокам, длинные сверху/снизу/по диагоналям
-const WHEEL = ['stress','sleep','nutrition','eating','iron','glucose','gut','hormonal'].map(id=>SEC[id]);
+const WHEEL = ['stress','sleep','nutrition','eating','glucose','body','iron','gut','hormonal'].map(id=>SEC[id]);
+const NW = WHEEL.length, STEP = 360/NW;
 const pol = (deg, r) => { const t = deg*Math.PI/180; return [CX + r*Math.cos(t), CY + r*Math.sin(t)]; };
 function wedge(i, r){
-  const a0 = -90 - 22.5 + i*45, a1 = a0 + 45;
+  const a0 = -90 - STEP/2 + i*STEP, a1 = a0 + STEP;
   const [x0,y0] = pol(a0,R0), [x1,y1] = pol(a0,r), [x2,y2] = pol(a1,r), [x3,y3] = pol(a1,R0);
   return `M${x0.toFixed(1)},${y0.toFixed(1)} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${R0},${R0} 0 0 0 ${x0.toFixed(1)},${y0.toFixed(1)} Z`;
 }
 function wheelSVG(res, selId){
+  const ring = R0 + 6;   // внутренний край лепестков
+  const f = n => n.toFixed(1);
+  function petal(i, r){
+    const a0 = -90 - STEP/2 + i*STEP + 1.6, a1 = a0 + STEP - 3.2;
+    const [x0,y0] = pol(a0,ring), [x1,y1] = pol(a0,r), [x2,y2] = pol(a1,r), [x3,y3] = pol(a1,ring);
+    return `M${f(x0)},${f(y0)} L${f(x1)},${f(y1)} A${r},${r} 0 0 1 ${f(x2)},${f(y2)} L${f(x3)},${f(y3)} A${ring},${ring} 0 0 0 ${f(x0)},${f(y0)} Z`;
+  }
+  const TONE = { green:['#a9c98f','#5f8a4c'], yellow:['#f3d690','#d49d36'], red:['#f0a493','#c4513f'] };
+  const TRACK = { green:'#e6efdc', yellow:'#f8ecd0', red:'#f7dfd8' };
+  let defs = '';
+  Object.entries(TONE).forEach(([k,[a,b]]) => defs += `<radialGradient id="g-${k}" gradientUnits="userSpaceOnUse" cx="${CX}" cy="${CY}" r="${RR}"><stop offset="0.2" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient>`);
+  defs += `<radialGradient id="g-bg" gradientUnits="userSpaceOnUse" cx="${CX}" cy="${CY}" r="${RR+16}"><stop offset="0.6" stop-color="#fffdf9"/><stop offset="1" stop-color="#f3eadd"/></radialGradient>`;
+  defs += `<filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#6b5a3a" flood-opacity=".18"/></filter>`;
   let g = '';
   WHEEL.forEach((s,i) => {
-    const r = res.R[s.id], rr = R0 + (RR-R0)*r.fill;
+    const r = res.R[s.id], rr = ring + (RR-ring)*r.fill;
     g += `<g class="sec" data-sec="${s.id}" tabindex="0" role="button" aria-label="${esc(s.name)}: ${STATUS[r.status]}">
-      <path class="hit" d="${wedge(i,RR)}" fill="${COLORS.empty}"/>
-      <path d="${wedge(i,rr)}" fill="${COLORS[r.status]}" pointer-events="none"/></g>`;
+      <path class="hit" d="${petal(i,RR)}" fill="${TRACK[r.status]}" stroke="${TRACK[r.status]}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="${petal(i,rr)}" fill="url(#g-${r.status})" stroke="url(#g-${r.status})" stroke-width="4" stroke-linejoin="round" pointer-events="none"/></g>`;
   });
   let rings = '';
-  [0.25,0.5,0.75].forEach(k => rings += `<circle cx="${CX}" cy="${CY}" r="${R0+(RR-R0)*k}" fill="none" stroke="#7a6a50" stroke-opacity=".2" stroke-width="1" pointer-events="none"/>`);
-  let spokes = '';
-  for (let i=0;i<8;i++){ const a = -90-22.5+i*45, [x0,y0]=pol(a,R0), [x1,y1]=pol(a,RR); spokes += `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}" stroke="#fffdf9" stroke-width="3" pointer-events="none"/>`; }
+  [0.33,0.66].forEach(k => rings += `<circle cx="${CX}" cy="${CY}" r="${ring+(RR-ring)*k}" fill="none" stroke="#fffdf9" stroke-opacity=".75" stroke-width="1.5" stroke-dasharray="2 5" pointer-events="none"/>`);
   let sel = '';
-  if (selId) { const i = WHEEL.findIndex(s=>s.id===selId); sel = `<path d="${wedge(i,RR)}" fill="none" stroke="${COLORS.ink}" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`; }
+  if (selId) { const i = WHEEL.findIndex(s=>s.id===selId); sel = `<path d="${petal(i,RR)}" fill="none" stroke="${COLORS.ink}" stroke-width="3" stroke-linejoin="round" pointer-events="none"/>`; }
+  // номера приоритетных зон на краю колеса
+  let marks = '';
+  res.zones.forEach((z,k) => {
+    const i = WHEEL.findIndex(s=>s.id===z.id), [x,y] = pol(-90 + i*STEP, RR - 2);
+    marks += `<circle cx="${f(x)}" cy="${f(y)}" r="12" fill="#fffdf9" stroke="${COLORS.red}" stroke-width="2.5" pointer-events="none"/>
+      <text x="${f(x)}" y="${f(y+5)}" text-anchor="middle" font-family="Lora, Georgia, serif" font-size="14" font-weight="700" fill="#b2463a" pointer-events="none">${k+1}</text>`;
+  });
   let labels = '';
   WHEEL.forEach((s,i) => {
-    const am = -90 + i*45, c = Math.cos(am*Math.PI/180), sn = Math.sin(am*Math.PI/180);
-    const [x,y] = pol(am, RR + 14);
+    const am = -90 + i*STEP, c = Math.cos(am*Math.PI/180), sn = Math.sin(am*Math.PI/180);
+    const [x,y] = pol(am, RR + 22);
     const anchor = c > 0.3 ? 'start' : c < -0.3 ? 'end' : 'middle';
-    const lh = 20, n = s.label.length;
-    const y0 = sn < -0.5 ? y - (n-1)*lh - 2 : sn > 0.5 ? y + 14 : y - (n-1)*lh/2 + 6;
-    labels += `<text x="${x.toFixed(1)}" y="${y0.toFixed(1)}" text-anchor="${anchor}" font-family="Montserrat, sans-serif" font-size="17" font-weight="600" fill="${COLORS.ink}" pointer-events="none">${s.label.map((l,k)=>`<tspan x="${x.toFixed(1)}" dy="${k?lh:0}">${esc(l)}</tspan>`).join('')}</text>`;
+    const lh = 19, n = s.label.length, st = res.R[s.id].status;
+    const y0 = sn < -0.5 ? y - (n-1)*lh - 2 : sn > 0.5 ? y + 12 : y - (n-1)*lh/2 + 6;
+    labels += `<text x="${f(x)}" y="${f(y0)}" text-anchor="${anchor}" font-family="Montserrat, sans-serif" font-size="16" font-weight="${st==='red'?700:600}" fill="${st==='red'?'#a8402f':COLORS.ink}" pointer-events="none">${s.label.map((l,k)=>`<tspan x="${f(x)}" dy="${k?lh:0}">${esc(l)}</tspan>`).join('')}</text>`;
   });
-  const center = `<circle cx="${CX}" cy="${CY}" r="${R0}" fill="#fffdf9" stroke="${COLORS.line}" stroke-width="2"/>
-    <text x="${CX}" y="${CY-3}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="8.5" font-weight="700" letter-spacing=".4" fill="${COLORS.ink}">МОЯ КАРТА</text>
-    <text x="${CX}" y="${CY+8}" text-anchor="middle" font-family="Montserrat, sans-serif" font-size="8.5" font-weight="700" letter-spacing=".4" fill="${COLORS.ink}">ЗДОРОВЬЯ</text>`;
-  return `<svg class="wheel" viewBox="0 0 470 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Колесо здоровья из 8 сфер">
-    ${g}${rings}<circle cx="${CX}" cy="${CY}" r="${RR}" fill="none" stroke="${COLORS.line}" stroke-width="2" pointer-events="none"/>${spokes}${sel}${center}${labels}</svg>`;
+  const center = `<circle cx="${CX}" cy="${CY}" r="${R0+2}" fill="#fffdf9" filter="url(#sh)"/>
+    <circle cx="${CX}" cy="${CY}" r="${R0-4}" fill="none" stroke="#b98f4e" stroke-width="1" stroke-opacity=".7"/>
+    <text x="${CX}" y="${CY-2}" text-anchor="middle" font-family="Lora, Georgia, serif" font-size="10.5" font-weight="600" fill="${COLORS.ink}">Моя карта</text>
+    <text x="${CX}" y="${CY+11}" text-anchor="middle" font-family="Lora, Georgia, serif" font-size="10.5" font-weight="600" fill="${COLORS.ink}">здоровья</text>`;
+  return `<svg class="wheel" viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Колесо здоровья из 9 сфер"><defs>${defs}</defs>
+    <circle cx="${CX}" cy="${CY}" r="${RR+12}" fill="url(#g-bg)" filter="url(#sh)"/>
+    <circle cx="${CX}" cy="${CY}" r="${RR+12}" fill="none" stroke="#e4d6bd" stroke-width="1.5"/>
+    ${g}${rings}${sel}${center}${marks}${labels}</svg>`;
 }
 
 /* ================= ЭКРАН РЕЗУЛЬТАТА ================= */
@@ -769,33 +811,40 @@ function zoneHTML(res, r, i){
   } else marked = chipsHTML(r);
   return `<div class="zone ${r.status}">
     <div class="zone-h"><span class="zone-n" style="background:${COLORS[r.status]}">${i+1}</span><div><h3>${esc(SEC[id].name)}</h3><span class="tag ${r.status}">${STATUS[r.status]}</span></div></div>
-    <h4>Что ты отметила</h4>${marked || '<p>Ты выбрала эту сферу как важную для себя.</p>'}
-    <h4>Что стоит проверить</h4><ul class="check">${clean(CHECK[id](res)).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+    ${marked}<p class="ztext">${esc(ZONE_TEXT[id](res))}</p>
   </div>`;
 }
 
 function offerHTML(res){
-  const names = res.zones.map(z => SEC[z.id].name.toLowerCase());
+  const names = res.zones.map(z => SEC[z.id].short);
   const eat = res.R.eating.status!=='green';
+  const def = res.R.iron.status!=='green' || res.R.nutrition.status!=='green';
   return `<div class="card offer-card">
     <p class="eyebrow">Личная работа</p>
-    <h2>Для составления плана ты можешь обратиться ко мне</h2>
+    <h2>Если хочешь, чтобы я помогла тебе составить план, можешь обратиться ко мне</h2>
     <div class="me"><img src="${esc(CONFIG.photo)}" alt="" onerror="this.remove()"><div><b>${esc(CONFIG.author)}</b><span>${esc(CONFIG.authorRole)}</span></div></div>
-    <p class="lead" style="margin-top:14px">Смотри, у меня есть формат личной работы. По твоей карте${names.length ? ` — ${esc(names.join(', '))} —` : ''} я составлю тебе пошаговый план: что делать первым, вторым, третьим.</p>
+    <p class="lead" style="margin-top:14px">По твоей карте${names.length ? ` — ${esc(names.join(', '))} —` : ''} я составлю тебе пошаговый план: что мы будем делать.</p>
     <ul>
-      <li>Подскажу, какие анализы и обследования сдать, и разберу результаты</li>
-      <li>Я буду контролировать твои успехи и результаты</li>
-      <li>Каждую неделю мы созваниваемся</li>
-      ${eat ? '<li>Проработаем пищевое поведение — бережно и без срывов</li>' : ''}
-      <li>Помогу наладить рацион и образ жизни — без жёстких ограничений и сложностей</li>
+      <li>Составлю персональный список анализов</li>
+      <li>Буду контролировать твои успехи и результаты</li>
+      <li>Каждую неделю мы будем проводить созвон, где я буду помогать тебе достичь твоей цели</li>
+      ${eat ? '<li>Проработаем пищевое поведение</li>' : ''}
+      ${def ? '<li>Буду отслеживать твои дефициты и помогу их восполнить</li>' : ''}
+      <li>Наладим рацион и образ жизни — без жёстких ограничений</li>
     </ul>
-    <p class="lead" style="margin-top:12px">Мы будем двигаться по этому процессу вместе. Сейчас ко мне можно попасть в одном из трёх форматов:</p>
-    <div class="plans">${CONFIG.tariffs.map(t=>`<div class="plan${t.hot?' hot':''}">${t.hot?'<span class="badge">Чаще всего выбирают</span>':''}
-      <p class="dur">${esc(t.title)}</p><p>${esc(t.text)}</p>${t.price?`<p class="pr">${esc(t.price)}</p>`:''}
-      <a class="btn${t.hot?'':' ghost'}" href="${esc(t.url || CONFIG.contactUrl)}" target="_blank" rel="noopener">Хочу ${esc(t.title)}</a></div>`).join('')}</div>
+    <p class="lead" style="margin-top:12px">Будем двигаться по этому процессу вместе. Самый классный формат — 6 или 12 недель, но выбирай, что подходит тебе:</p>
+    <div class="plans">${CONFIG.tariffs.map(t=>`<details class="plan${t.hot?' hot':''}"${t.hot?' open':''}>${t.hot?'<span class="badge">Чаще всего выбирают</span>':''}
+      <summary><span class="dur">${esc(t.title)}</span><span class="pl-lead">${esc(t.lead)}</span>${t.price?`<span class="pr">${esc(t.price)}</span>`:''}<span class="more">Подробнее</span></summary>
+      <div class="pl-body"><p class="pl-h">Что входит</p><ul class="pl">${t.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <p class="pl-price">Стоимость: <b>${t.price ? esc(t.price) : 'напиши мне, расскажу'}</b></p>
+      ${t.url ? `<a class="btn" href="${esc(t.url)}" target="_blank" rel="noopener">Оплатить ${esc(t.title)}</a>` : ''}
+      <a class="btn${t.url?' ghost':''}" href="${esc(CONFIG.contactUrl)}" target="_blank" rel="noopener">Написать мне лично</a></div></details>`).join('')}</div>
+    <div class="ask"><p>Не знаешь, какой формат тебе подойдёт? Напиши мне — посмотрю твою карту и подскажу.</p>
+      <a class="btn ghost" href="${esc(CONFIG.contactUrl)}" target="_blank" rel="noopener">Подобрать формат со мной</a></div>
   </div>`;
 }
 
+const joinRu = l => l.length<2 ? l.join('') : l.slice(0,-1).join(', ') + ' и ' + l[l.length-1];
 function renderResult(){
   $back.hidden = false; $bar.style.width = '100%';
   const res = compute(S.answers);
@@ -804,7 +853,6 @@ function renderResult(){
     ${res.urgent.includes('jaundice') ? '<p>Желтизна кожи или белков глаз — повод для <b>срочной медицинской оценки сегодня</b>.</p>' : ''}
     <p>Карта ниже не заменяет медицинскую помощь.</p></div>` : '';
   const med = res.medical.length ? `<div class="alert soft" style="margin-top:16px">Покажи врачу: ${esc(res.medical.join(', '))}. Такие признаки стоит проверить, даже если остальная карта спокойная.</div>` : '';
-  const bmi = res.bmi ? `<div class="bmi">Индекс массы тела (справочно): <b>${res.bmi.v.toFixed(1).replace('.',',')}</b><br>Диапазон: ${res.bmi.cat}. ИМТ не учитывает состав тела и не влияет на карту.</div>` : '';
   const zones = res.zones.length ? res.zones.map((r,i)=>zoneHTML(res,r,i)).join('')
     : `<div class="empty-ok">По твоим ответам выраженных зон работы нет. Это хороший знак. Плановый чек-ап раз в год — хорошая привычка.</div>`;
   $app.innerHTML = `
@@ -814,11 +862,10 @@ function renderResult(){
     <p class="lead">Карта отражает твои ответы и показывает сферы, которым сейчас стоит уделить внимание. Это не диагноз.</p>
     ${urgent}
     <div id="wheelbox">${wheelBlock(res)}</div>
-    ${bmi}
   </div>
   <div class="card">
     <h2 class="caps">Твои приоритетные зоны</h2>
-    ${res.zones.length ? `<p class="hint" style="margin-top:0">Я выбрала сферы, где ты отметила больше всего признаков, с учётом того, что беспокоит тебя сильнее всего. С ними стоит поработать в первую очередь</p>` : ''}
+    ${res.zones.length ? `<p class="lead" style="margin-top:0">Смотри, у тебя ${res.zones.length>1?'приоритетные зоны':'приоритетная зона'} — ${esc(joinRu(res.zones.map(z=>SEC[z.id].short)))}. Если докрутить ${res.zones.length>1?'их':'её'}, ты начнёшь чувствовать себя существенно лучше.</p>` : ''}
     ${zones}${med}
   </div>
   ${res.urgent.length ? '' : offerHTML(res)}
@@ -848,7 +895,7 @@ async function savePNG(res){
     x.fillStyle = '#2c2a24'; x.font = '600 62px Lora'; x.fillText('МОЯ КАРТА ЗДОРОВЬЯ', W/2, 186);
     const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(wheelSVG(res, null).replace('class="wheel" ', ''));
     await new Promise((ok, no) => { img.onload = ok; img.onerror = no; });
-    x.drawImage(img, 60, 220, 960, 858);
+    x.drawImage(img, 60, 214, 960, 960*VH/VW);
     x.font = '600 24px Montserrat'; x.textAlign = 'left';
     ['red','yellow','green'].forEach((k,i) => { const lx = [100,420,760][i], ly = 1110; x.fillStyle = COLORS[k]; roundRect(x, lx, ly-20, 26, 26, 7); x.fill(); x.fillStyle = '#2c2a24'; x.font = '600 21px Montserrat'; x.fillText(STATUS[k].replace('Мало отмеченных поводов','Мало поводов').replace('Стоит уделить внимание','Уделить внимание'), lx+36, ly); });
     x.fillStyle = '#b98f4e'; x.font = '700 24px Montserrat'; x.fillText('ПРИОРИТЕТНЫЕ ЗОНЫ', 100, 1180);
@@ -870,13 +917,13 @@ async function savePNG(res){
 function roundRect(x, l, t, w, h, r){ x.beginPath(); x.moveTo(l+r,t); x.arcTo(l+w,t,l+w,t+h,r); x.arcTo(l+w,t+h,l,t+h,r); x.arcTo(l,t+h,l,t,r); x.arcTo(l,t,l+w,t,r); x.closePath(); }
 function fit(x, t, w){ if (x.measureText(t).width <= w) return t; while (t.length && x.measureText(t+'…').width > w) t = t.slice(0,-1); return t+'…'; }
 
-/* ================= ДЕМО-ВАРИАНТЫ: ?demo=1…4, сразу на шаг: ?step=N ================= */
+/* ================= ДЕМО-ВАРИАНТЫ: ?demo=1…5, сразу на шаг: ?step=N ================= */
 const DEMO = {
-  1: { age:34, height:165, weight:62, dx:['none'], labs:'old', stress:6, activity:4, bedtime:'00', sleepHours:'6', sleepSym:['s_wake','s_unrest'], alc:'rare', nic:['none'], coffee:'3', energyDr:'no', style:'all', water:'1', meals:'3', nutr:['n_plants'], eat:['none'], sweets:'week', gl:['none'], sugar:'never', family:'no', gut:['b_bloat','b_incomp'], stool:'2d', constip:'often', bristol:'2', look:['h_loss','z_brit','k_dry'], energy:['en_low','en_tired','en_cold','en_dizzy'], impact:6, women:['cy_heavy','cy_pms'], top:['t_gut','t_sleep'] },
-  2: { age:28, dx:['none'], labs:'1y', stress:8, activity:6, bedtime:'late', sleepHours:'7', sleepSym:['s_fall'], alc:'week', nic:['hookah'], coffee:'3', energyDr:'some', style:'all', water:'15', meals:'2', nutr:['n_skip','n_gaps','n_irreg'], eat:['e_emo','e_stress','e_loc','e_guilt','e_cycle'], sweets:'many', gl:['gl_crave','gl_after','gl_sleepy','gl_belly'], sugar:'no', family:'yes', gut:['none'], stool:'daily', constip:'no', bristol:'4', look:['k_acne'], energy:['en_irrit','en_anx','en_focus'], impact:7, women:['none'], top:['t_eat','t_stress','t_sugar'] },
-  3: { age:41, height:170, weight:66, dx:['none'], labs:'6m', stress:3, activity:7, bedtime:'22', sleepHours:'8', sleepSym:['none'], alc:'rare', nic:['none'], coffee:'1', energyDr:'no', style:'all', water:'15', meals:'3', nutr:['none'], eat:['none'], sweets:'week', gl:['none'], sugar:'no', family:'no', gut:['none'], stool:'daily', constip:'no', bristol:'4', look:['none'], energy:['none'], impact:1, women:['none'], top:['t_look'] },
-  4: { age:52, dx:['dx_hypo','dx_liver'], labs:'old', stress:5, activity:3, bedtime:'23', sleepHours:'lt6', sleepSym:['s_wake','s_early'], alc:'no', nic:['none'], coffee:'1', energyDr:'no', style:'all', water:'lt1', meals:'3', nutr:['n_fat'], eat:['none'], sweets:'daily', gl:['gl_thirst','gl_belly'], thirstNow:'no', sugar:'yes', family:'yes', gut:['g_heavy','l_right','l_bitter','l_jaund'], jaundNow:'now', stool:'daily', constip:'no', bristol:'4', look:['k_dry'], energy:['en_tired'], impact:5, women:['w_meno','w_hot','w_dry'], top:['t_gut'] },
-  5: { age:38, height:168, weight:70, dx:['none'], labs:'old', stress:7, activity:3, bedtime:'late', sleepHours:'6', sleepSym:['s_wake','s_unrest','s_hardup','s_dayslp'], alc:'week', nic:['none'], coffee:'3', energyDr:'no', style:'all', water:'lt1', meals:'2', nutr:['n_skip','n_gaps','n_protein'], eat:['e_emo','e_stress','e_guilt'], sweets:'daily', gl:['gl_crave','gl_sleepy'], sugar:'never', family:'no', gut:['b_bloat','g_heavy','b_incomp'], stool:'2d', constip:'some', bristol:'3', look:['h_loss','z_lun','z_brit','k_dry','m_angle'], energy:['en_low','en_tired','en_cold','en_dizzy','en_irrit','en_focus'], impact:6, women:['cy_heavy','cy_pms'], top:['t_sleep','t_look'] },
+  1: { bodySat:'mostly', age:34, height:165, weight:62, dx:['none'], labs:'old', stress:6, activity:4, bedtime:'00', sleepHours:'6', sleepSym:['s_wake','s_unrest'], alc:'rare', nic:['none'], coffee:'3', energyDr:'no', style:'all', water:'1', meals:'3', nutr:['n_plants'], eat:['none'], sweets:'week', gl:['none'], sugar:'never', family:'no', gut:['b_bloat','b_incomp'], stool:'2d', constip:'often', bristol:'2', look:['h_loss','z_brit','k_dry'], energy:['en_low','en_tired','en_cold','en_dizzy'], impact:6, women:['w_cycle','cy_heavy','cy_pms'], top:['t_gut','t_sleep'] },
+  2: { bodySat:'no', age:28, dx:['none'], labs:'1y', stress:8, activity:6, bedtime:'late', sleepHours:'7', sleepSym:['s_fall'], alc:'week', nic:['hookah'], coffee:'3', energyDr:'some', style:'all', water:'15', meals:'2', nutr:['n_skip','n_gaps','n_irreg'], eat:['e_emo','e_stress','e_loc','e_guilt','e_cycle'], sweets:'many', gl:['gl_crave','gl_after','gl_sleepy','gl_belly'], sugar:'no', family:'yes', gut:['none'], stool:'daily', constip:'no', bristol:'4', look:['k_acne'], energy:['en_irrit','en_anx','en_focus'], impact:7, women:['none'], top:['t_eat','t_stress','t_sugar'] },
+  3: { bodySat:'yes', age:41, height:170, weight:66, dx:['none'], labs:'6m', stress:3, activity:7, bedtime:'22', sleepHours:'8', sleepSym:['none'], alc:'rare', nic:['none'], coffee:'1', energyDr:'no', style:'all', water:'15', meals:'3', nutr:['none'], eat:['none'], sweets:'week', gl:['none'], sugar:'no', family:'no', gut:['none'], stool:'daily', constip:'no', bristol:'4', look:['none'], energy:['none'], impact:1, women:['none'], top:['t_look'] },
+  4: { bodySat:'rather', age:52, dx:['dx_hypo','dx_liver'], labs:'old', stress:5, activity:3, bedtime:'23', sleepHours:'lt6', sleepSym:['s_wake','s_early'], alc:'no', nic:['none'], coffee:'1', energyDr:'no', style:'all', water:'lt1', meals:'3', nutr:['n_fat'], eat:['none'], sweets:'daily', gl:['gl_thirst','gl_belly'], thirstNow:'no', sugar:'yes', family:'yes', gut:['g_heavy','l_right','l_bitter','l_jaund'], jaundNow:'now', stool:'daily', constip:'no', bristol:'4', look:['k_dry'], energy:['en_tired'], impact:5, women:['w_meno','w_hot','w_dry'], top:['t_gut'] },
+  5: { bodySat:'rather', age:38, height:168, weight:70, dx:['none'], labs:'old', stress:7, activity:3, bedtime:'late', sleepHours:'6', sleepSym:['s_wake','s_unrest','s_hardup','s_dayslp'], alc:'week', nic:['none'], coffee:'3', energyDr:'no', style:'all', water:'lt1', meals:'2', nutr:['n_skip','n_gaps','n_protein'], eat:['e_emo','e_stress','e_guilt'], sweets:'daily', gl:['gl_crave','gl_sleepy'], sugar:'never', family:'no', gut:['b_bloat','g_heavy','b_incomp'], stool:'2d', constip:'some', bristol:'3', look:['h_loss','z_lun','z_brit','k_dry','m_angle'], energy:['en_low','en_tired','en_cold','en_dizzy','en_irrit','en_focus'], impact:6, women:['cy_heavy','cy_pms'], top:['t_sleep','t_look'] },
 };
 const URLP = new URLSearchParams(location.search);
 if (DEMO[URLP.get('demo')]) { S = fresh(); S.answers = JSON.parse(JSON.stringify(DEMO[URLP.get('demo')])); S.stage='result'; S.step=STEPS.length-1; }
