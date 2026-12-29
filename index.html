@@ -46,8 +46,8 @@ h1{font-size:27px;letter-spacing:.02em} h2{font-size:23px}
 .box{flex:none;width:22px;height:22px;border:2px solid #c9c0ae;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700}
 .box.r{border-radius:50%}
 .opt.on .box{background:var(--olive);border-color:var(--olive)}
-.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.scale .opt{justify-content:center;padding:0;min-height:50px;font:700 18px Montserrat}
+.scale{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.scale .opt{justify-content:center;padding:0;min-height:44px;border-radius:10px;font:600 16px Montserrat}
 .scale-l{display:flex;justify-content:space-between;gap:16px;font-size:15px;font-weight:600;line-height:1.35;color:var(--body);margin-top:10px}
 .scale-l span:last-child{text-align:right}
 .nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -403,7 +403,7 @@ const STEPS = [
       { title:'Желудок', opts:['g_heavy','g_burp','g_heart','g_naus','g_early','g_upper'] },
       { title:'Кишечник', opts:['b_bloat','b_diar','b_incomp','b_pain'] },
       { title:'Печень и желчный пузырь', opts:['l_right','l_bitter','l_jaund','l_light'] },
-    ]},
+    ], groupNone:'Ничего из этого', none:false },
     { id:'jaundNow', type:'single', follow:true, q:'Желтизна кожи или глаз — это происходит сейчас?', show:a=>has(a.gut,['l_jaund']), options:[['now','Да, сейчас или появилось недавно'],['past','Было раньше, сейчас нет']],
       alert:a=>a.jaundNow==='now' ? `<div class="alert"><b>Это повод для срочной медицинской оценки сегодня.</b> Обратись к врачу, не дожидаясь окончания анкеты.</div>` : '' },
     { id:'stool', type:'single', q:'Как часто у тебя бывает стул?', options:[['many','Несколько раз в день'],['daily','1–2 раза в день'],['2d','Раз в 2 дня'],['3d','Раз в 3 дня'],['rare','Пару раз в неделю и реже']] },
@@ -499,7 +499,7 @@ function fieldHTML(f){
   } else {
     const arr = v||[];
     const groups = f.groups || [{ opts:f.opts }];
-    body = groups.map(g => (g.title?`<p class="grp">${g.title}</p>`:'') + `<div class="opts">${g.opts.map(o=>{ const [id,l] = Array.isArray(o) ? o : [o, SYM[o].label]; return optHTML(f.id,id,l,arr.includes(id)); }).join('')}</div>`).join('');
+    body = groups.map((g,gi) => (g.title?`<p class="grp">${g.title}</p>`:'') + `<div class="opts">${g.opts.map(o=>{ const [id,l] = Array.isArray(o) ? o : [o, SYM[o].label]; return optHTML(f.id,id,l,arr.includes(id)); }).join('')}${f.groupNone ? optHTML(f.id,'none_'+gi,f.groupNone,arr.includes('none_'+gi),false,true) : ''}</div>`).join('');
     if (f.none!==false) body += `<div class="opts" style="margin-top:8px">${optHTML(f.id,'none',f.none||'Ничего из перечисленного',arr.includes('none'),false,true)}</div>`;
   }
   const alert = f.alert ? f.alert(a) : '';
@@ -529,7 +529,12 @@ function pick(fid, val){
   else {
     let arr = a[fid] || [];
     if (val==='none') arr = arr.includes(val) ? [] : [val];
-    else {
+    else if (f.groupNone) {
+      // «ничего из этого» действует только внутри своей группы
+      const gi = val.startsWith('none_') ? +val.slice(5) : f.groups.findIndex(g=>g.opts.includes(val));
+      if (val.startsWith('none_')) arr = arr.includes(val) ? arr.filter(x=>x!==val) : [...arr.filter(x=>!f.groups[gi].opts.includes(x)), val];
+      else arr = arr.includes(val) ? arr.filter(x=>x!==val) : [...arr.filter(x=>x!=='none_'+gi), val];
+    } else {
       arr = arr.filter(x=>x!=='none');
       if (arr.includes(val)) arr = arr.filter(x=>x!==val);
       else if (f.max && arr.length>=f.max) { const e = document.getElementById('err_'+fid); if (e) e.textContent = `Можно выбрать не больше ${f.max}`; return; }
@@ -555,6 +560,9 @@ function validate(){
       else if (a[f.id]<f.min) bad(f, 'Этот квиз разработан для взрослых от 20 лет.', f.id);
     } else if (f.type==='nums') {
       f.items.forEach(it => { if (a[it.id]!==undefined && (a[it.id]<it.min || a[it.id]>it.max)) bad(f, `Проверь: ${it.label.toLowerCase()} — от ${it.min} до ${it.max}. Или оставь поле пустым.`, it.id); });
+    } else if (f.groupNone) {
+      const arr = a[f.id]||[], miss = f.groups.filter((g,gi)=>!arr.includes('none_'+gi) && !g.opts.some(o=>arr.includes(o)));
+      if (miss.length) bad(f, `Отметь подходящее или «${f.groupNone}» в блоке: ${miss.map(g=>g.title.toLowerCase()).join(', ')}.`);
     } else if (!f.optional && (a[f.id]===undefined || (Array.isArray(a[f.id]) && !a[f.id].length))) {
       bad(f, f.type==='multi' && f.none!==false ? 'Отметь подходящее или «' + (f.none||'Ничего из перечисленного') + '».' : 'Выбери, пожалуйста, вариант ответа.');
     }
@@ -919,11 +927,11 @@ function fit(x, t, w){ if (x.measureText(t).width <= w) return t; while (t.lengt
 
 /* ================= ДЕМО-ВАРИАНТЫ: ?demo=1…5, сразу на шаг: ?step=N ================= */
 const DEMO = {
-  1: { bodySat:'mostly', age:34, height:165, weight:62, dx:['none'], labs:'old', stress:6, activity:4, bedtime:'00', sleepHours:'6', sleepSym:['s_wake','s_unrest'], alc:'rare', nic:['none'], coffee:'3', energyDr:'no', style:'all', water:'1', meals:'3', nutr:['n_plants'], eat:['none'], sweets:'week', gl:['none'], sugar:'never', family:'no', gut:['b_bloat','b_incomp'], stool:'2d', constip:'often', bristol:'2', look:['h_loss','z_brit','k_dry'], energy:['en_low','en_tired','en_cold','en_dizzy'], impact:6, women:['w_cycle','cy_heavy','cy_pms'], top:['t_gut','t_sleep'] },
-  2: { bodySat:'no', age:28, dx:['none'], labs:'1y', stress:8, activity:6, bedtime:'late', sleepHours:'7', sleepSym:['s_fall'], alc:'week', nic:['hookah'], coffee:'3', energyDr:'some', style:'all', water:'15', meals:'2', nutr:['n_skip','n_gaps','n_irreg'], eat:['e_emo','e_stress','e_loc','e_guilt','e_cycle'], sweets:'many', gl:['gl_crave','gl_after','gl_sleepy','gl_belly'], sugar:'no', family:'yes', gut:['none'], stool:'daily', constip:'no', bristol:'4', look:['k_acne'], energy:['en_irrit','en_anx','en_focus'], impact:7, women:['none'], top:['t_eat','t_stress','t_sugar'] },
-  3: { bodySat:'yes', age:41, height:170, weight:66, dx:['none'], labs:'6m', stress:3, activity:7, bedtime:'22', sleepHours:'8', sleepSym:['none'], alc:'rare', nic:['none'], coffee:'1', energyDr:'no', style:'all', water:'15', meals:'3', nutr:['none'], eat:['none'], sweets:'week', gl:['none'], sugar:'no', family:'no', gut:['none'], stool:'daily', constip:'no', bristol:'4', look:['none'], energy:['none'], impact:1, women:['none'], top:['t_look'] },
-  4: { bodySat:'rather', age:52, dx:['dx_hypo','dx_liver'], labs:'old', stress:5, activity:3, bedtime:'23', sleepHours:'lt6', sleepSym:['s_wake','s_early'], alc:'no', nic:['none'], coffee:'1', energyDr:'no', style:'all', water:'lt1', meals:'3', nutr:['n_fat'], eat:['none'], sweets:'daily', gl:['gl_thirst','gl_belly'], thirstNow:'no', sugar:'yes', family:'yes', gut:['g_heavy','l_right','l_bitter','l_jaund'], jaundNow:'now', stool:'daily', constip:'no', bristol:'4', look:['k_dry'], energy:['en_tired'], impact:5, women:['w_meno','w_hot','w_dry'], top:['t_gut'] },
-  5: { bodySat:'rather', age:38, height:168, weight:70, dx:['none'], labs:'old', stress:7, activity:3, bedtime:'late', sleepHours:'6', sleepSym:['s_wake','s_unrest','s_hardup','s_dayslp'], alc:'week', nic:['none'], coffee:'3', energyDr:'no', style:'all', water:'lt1', meals:'2', nutr:['n_skip','n_gaps','n_protein'], eat:['e_emo','e_stress','e_guilt'], sweets:'daily', gl:['gl_crave','gl_sleepy'], sugar:'never', family:'no', gut:['b_bloat','g_heavy','b_incomp'], stool:'2d', constip:'some', bristol:'3', look:['h_loss','z_lun','z_brit','k_dry','m_angle'], energy:['en_low','en_tired','en_cold','en_dizzy','en_irrit','en_focus'], impact:6, women:['cy_heavy','cy_pms'], top:['t_sleep','t_look'] },
+  1: { bodySat:'mostly', age:34, height:165, weight:62, dx:['none'], labs:'old', stress:6, activity:4, bedtime:'00', sleepHours:'6', sleepSym:['s_wake','s_unrest'], alc:'rare', nic:['none'], coffee:'3', energyDr:'no', style:'all', water:'1', meals:'3', nutr:['n_plants'], eat:['none'], sweets:'week', gl:['none'], sugar:'never', family:'no', gut:['none_0','b_bloat','b_incomp','none_2'], stool:'2d', constip:'often', bristol:'2', look:['h_loss','z_brit','k_dry'], energy:['en_low','en_tired','en_cold','en_dizzy'], impact:6, women:['w_cycle','cy_heavy','cy_pms'], top:['t_gut','t_sleep'] },
+  2: { bodySat:'no', age:28, dx:['none'], labs:'1y', stress:8, activity:6, bedtime:'late', sleepHours:'7', sleepSym:['s_fall'], alc:'week', nic:['hookah'], coffee:'3', energyDr:'some', style:'all', water:'15', meals:'2', nutr:['n_skip','n_gaps','n_irreg'], eat:['e_emo','e_stress','e_loc','e_guilt','e_cycle'], sweets:'many', gl:['gl_crave','gl_after','gl_sleepy','gl_belly'], sugar:'no', family:'yes', gut:['none_0','none_1','none_2'], stool:'daily', constip:'no', bristol:'4', look:['k_acne'], energy:['en_irrit','en_anx','en_focus'], impact:7, women:['none'], top:['t_eat','t_stress','t_sugar'] },
+  3: { bodySat:'yes', age:41, height:170, weight:66, dx:['none'], labs:'6m', stress:3, activity:7, bedtime:'22', sleepHours:'8', sleepSym:['none'], alc:'rare', nic:['none'], coffee:'1', energyDr:'no', style:'all', water:'15', meals:'3', nutr:['none'], eat:['none'], sweets:'week', gl:['none'], sugar:'no', family:'no', gut:['none_0','none_1','none_2'], stool:'daily', constip:'no', bristol:'4', look:['none'], energy:['none'], impact:1, women:['none'], top:['t_look'] },
+  4: { bodySat:'rather', age:52, dx:['dx_hypo','dx_liver'], labs:'old', stress:5, activity:3, bedtime:'23', sleepHours:'lt6', sleepSym:['s_wake','s_early'], alc:'no', nic:['none'], coffee:'1', energyDr:'no', style:'all', water:'lt1', meals:'3', nutr:['n_fat'], eat:['none'], sweets:'daily', gl:['gl_thirst','gl_belly'], thirstNow:'no', sugar:'yes', family:'yes', gut:['g_heavy','none_1','l_right','l_bitter','l_jaund'], jaundNow:'now', stool:'daily', constip:'no', bristol:'4', look:['k_dry'], energy:['en_tired'], impact:5, women:['w_meno','w_hot','w_dry'], top:['t_gut'] },
+  5: { bodySat:'rather', age:38, height:168, weight:70, dx:['none'], labs:'old', stress:7, activity:3, bedtime:'late', sleepHours:'6', sleepSym:['s_wake','s_unrest','s_hardup','s_dayslp'], alc:'week', nic:['none'], coffee:'3', energyDr:'no', style:'all', water:'lt1', meals:'2', nutr:['n_skip','n_gaps','n_protein'], eat:['e_emo','e_stress','e_guilt'], sweets:'daily', gl:['gl_crave','gl_sleepy'], sugar:'never', family:'no', gut:['b_bloat','g_heavy','b_incomp','none_2'], stool:'2d', constip:'some', bristol:'3', look:['h_loss','z_lun','z_brit','k_dry','m_angle'], energy:['en_low','en_tired','en_cold','en_dizzy','en_irrit','en_focus'], impact:6, women:['cy_heavy','cy_pms'], top:['t_sleep','t_look'] },
 };
 const URLP = new URLSearchParams(location.search);
 if (DEMO[URLP.get('demo')]) { S = fresh(); S.answers = JSON.parse(JSON.stringify(DEMO[URLP.get('demo')])); S.stage='result'; S.step=STEPS.length-1; }
